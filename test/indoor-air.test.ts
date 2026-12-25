@@ -283,7 +283,7 @@ describe('indoor air quality wiring', () => {
     expect(tabTargets(without.card)).toEqual(['system']);
   });
 
-  it('is where the gear lands when no other section is reachable', async () => {
+  it('is where the menu button lands when no other section is reachable', async () => {
     const bare = climateEntity('heat', { current_temperature: 71, temperature: 68 });
     const { card, home } = await mount([bare, ...air(54, 557, 523)], ENTITIES);
     openMenu(home);

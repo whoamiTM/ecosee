@@ -79,7 +79,7 @@ the temperature.
   </tr>
 </table>
 
-A main menu (the gear, top right) gathers the same screens in one place.
+A main menu (the three bars, top right) gathers the same screens in one place.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/razzamatazm/ecosee/HEAD/docs/screenshots/overlay-menu.png" width="230" alt="Main menu listing System, Sensors, Weather" />

@@ -89,9 +89,9 @@ _Avoid_: HVAC mode (in UI copy), operation mode, "Auto" alone as the mode name
 (except the compact summary pill noted above).
 
 **Main Menu**:
-The section screens reached from the Home Screen's gear — **System**,
+The section screens reached from the Home Screen's menu button (≡) — **System**,
 **Indoor Air Quality**, **Sensors**, **Fan** — navigated by a persistent **Tab Bar**
-at the bottom. The gear lands
+at the bottom. The button lands
 directly on the first reachable section (no intermediate list); the Tab Bar switches
 between the sibling sections and its left temperature badge returns to the thermostat
 (Home). The System section holds both the System Mode and Comfort Setting selectors;

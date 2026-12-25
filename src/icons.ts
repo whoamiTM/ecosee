@@ -25,6 +25,13 @@ export const icons = {
       3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
   `),
 
+  /** Home Screen menu button — three stacked bars (≡), as on the device's Home
+   *  Screen. The tab bar keeps the cog for its System tab. */
+  menuBars: wrap(svg`
+    <path d="M4.5 6.5 H19.5 M4.5 12 H19.5 M4.5 17.5 H19.5" fill="none" stroke="currentColor"
+      stroke-width="2.2" stroke-linecap="round" />
+  `),
+
   /** Indoor air quality — the device's wind lines (≋ with curled ends). */
   air: wrap(svg`
     <path d="M3 8.5 H13.5 A2.5 2.5 0 1 0 11 6 M3 12.5 H19 A2.5 2.5 0 1 0 16.5 10 M3 16.5 H12 A2.5 2.5 0 1 1 9.5 19"

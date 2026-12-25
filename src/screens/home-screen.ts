@@ -649,7 +649,7 @@ export class EcoseeHomeScreen extends LitElement {
         </div>
         ${this._renderMode(view)}
         <button class="menu" aria-label="Open menu" @click=${() => this._emit('menu')}>
-          ${icons.menu}
+          ${icons.menuBars}
         </button>
       </div>
     `;

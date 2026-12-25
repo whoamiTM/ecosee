@@ -175,7 +175,8 @@ then the setpoint ovals — see also the equipment edge glow below.
   same fan glyph as the center Fan-Only mode indicator, but the fixed slots keep them
   distinct: a corner glyph is always an affordance, the center glyph is the System
   Mode indicator.
-- **Menu affordance** (top row, right) — a **cog** (gear) glyph; opens the Main Menu.
+- **Menu affordance** (top row, right) — three stacked bars (**≡**); opens the Main Menu. The
+  **cog** (gear) is the System tab in the Main Menu's tab bar.
 - **Omitted (no generic data source):** reminder/alert glyph, glowing status orb (the
   distinct center orb; the equipment *edge glow* above is backed by `hvac_action`).
 
