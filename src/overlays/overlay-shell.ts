@@ -10,6 +10,7 @@ import { emitOverlayDismiss } from './overlay-dismiss';
  *  (settings) tab, keeping one cog glyph for both. */
 const TAB_ICONS: Record<TabIcon, typeof icons.menu> = {
   gear: icons.menu,
+  air: icons.air,
   sensor: icons.sensor,
   fan: icons.fan,
 };

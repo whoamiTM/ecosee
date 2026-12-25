@@ -2,6 +2,7 @@ import type { HomeAssistant } from '../types/hass';
 import type { EcoseeCardConfig } from '../config';
 import { num } from './parse';
 import { toFanModel, showFanAffordance } from './fan';
+import { toIndoorAirModel, type IndoorAirLabel } from '../air/indoor-air';
 
 // The graceful-degradation seam (ADR-0001). `toHomeView` is a pure function from
 // raw `hass` + config to a normalized, already-degraded view model: every field
@@ -92,6 +93,9 @@ export interface HomeView {
   /** The optional UV-index gauge, or `null` when no usable `uv_index_entity` is
    *  configured (the gauge is then hidden — ADR-0001 graceful degradation). */
   uvIndex: UvIndexView | null;
+  /** The indoor air quality label beside the humidity, or `null` when no usable
+   *  `indoor_air_quality_entity` is configured (the item is then hidden). */
+  indoorAir: IndoorAirLabel | null;
 }
 
 /** Entity states that carry no usable data — a Card/Overlay degrades to its
@@ -245,6 +249,11 @@ function toUvIndex(hass: HomeAssistant, config: EcoseeCardConfig): UvIndexView |
   return { uvi: rounded, ...uvBand(rounded), fraction: Math.min(value / 11, 1) };
 }
 
+function toIndoorAir(hass: HomeAssistant, config: EcoseeCardConfig): IndoorAirLabel | null {
+  const model = toIndoorAirModel(hass, config);
+  return model.available ? model.label : null;
+}
+
 export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeView {
   const entity = hass.states[config.entity];
   const unit = hass.config?.unit_system?.temperature ?? '°';
@@ -269,6 +278,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
       fanAvailable: false,
       airQuality: toAirQuality(hass, config),
       uvIndex: toUvIndex(hass, config),
+      indoorAir: toIndoorAir(hass, config),
     };
   }
 
@@ -297,6 +307,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     fanAvailable: showFanAffordance(toFanModel(hass, config), config.show_fan),
     airQuality: toAirQuality(hass, config),
     uvIndex: toUvIndex(hass, config),
+    indoorAir: toIndoorAir(hass, config),
   };
 }
 

@@ -20,7 +20,7 @@
 /** The Main Menu sections that carry (and are reachable from) the tab bar, in no
  *  particular order — the single source of "what is a section" so the card guard,
  *  the availability shape, and the render order below can't drift apart. */
-export const TAB_SECTIONS = ['system', 'sensors', 'fan'] as const;
+export const TAB_SECTIONS = ['system', 'air', 'sensors', 'fan'] as const;
 
 /** A Main Menu section that carries (and is reachable from) the tab bar. */
 export type TabSection = (typeof TAB_SECTIONS)[number];
@@ -29,7 +29,7 @@ export type TabSection = (typeof TAB_SECTIONS)[number];
 export type TabTarget = 'thermostat' | TabSection;
 
 /** Which glyph a section tab shows. `gear` is the System (settings) tab. */
-export type TabIcon = 'gear' | 'sensor' | 'fan';
+export type TabIcon = 'gear' | 'air' | 'sensor' | 'fan';
 
 export interface TabItem {
   target: TabSection;
@@ -51,9 +51,10 @@ export interface TabBarModel {
   items: TabItem[];
 }
 
-/** Left-to-right section order after the temp badge: sensors, fan, then System
- *  (the gear, rightmost — matching the device's settings position). */
+/** Left-to-right section order after the temp badge: indoor air quality, sensors, fan, then
+ *  System (the gear, rightmost — matching the device's settings position). */
 const ORDER: readonly { target: TabSection; icon: TabIcon; label: string }[] = [
+  { target: 'air', icon: 'air', label: 'Indoor Air Quality' },
   { target: 'sensors', icon: 'sensor', label: 'Sensors' },
   { target: 'fan', icon: 'fan', label: 'Fan' },
   { target: 'system', icon: 'gear', label: 'System' },

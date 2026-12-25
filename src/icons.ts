@@ -25,6 +25,12 @@ export const icons = {
       3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
   `),
 
+  /** Indoor air quality — the device's wind lines (≋ with curled ends). */
+  air: wrap(svg`
+    <path d="M3 8.5 H13.5 A2.5 2.5 0 1 0 11 6 M3 12.5 H19 A2.5 2.5 0 1 0 16.5 10 M3 16.5 H12 A2.5 2.5 0 1 1 9.5 19"
+      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  `),
+
   /** Humidity — the device's water-droplet glyph: a teardrop with a pointed top
    *  and a rounded body (the `◊` in the docs is shorthand for this raindrop). */
   humidity: wrap(svg`

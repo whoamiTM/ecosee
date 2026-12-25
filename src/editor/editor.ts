@@ -125,6 +125,26 @@ export function editorSchema(): EditorField[] {
       selector: { entity: { domain: 'sensor', device_class: 'aqi' } },
     },
     {
+      name: 'indoor_air_quality_entity',
+      label: 'Indoor air quality entity',
+      helper:
+        'Optional. An indoor air quality score, lower is cleaner (e.g. the ecobee air quality index). ' +
+        'Adds Clean / Fair / Poor beside the humidity and an Indoor Air Quality screen; hidden until an entity is set.',
+      selector: { entity: { domain: 'sensor' } },
+    },
+    {
+      name: 'indoor_voc_entity',
+      label: 'Indoor VOC entity',
+      helper: 'Optional. Adds the VOC level to the Indoor Air Quality screen.',
+      selector: { entity: { domain: 'sensor' } },
+    },
+    {
+      name: 'indoor_co2_entity',
+      label: 'Indoor CO2 entity',
+      helper: 'Optional. Adds the carbon dioxide level to the Indoor Air Quality screen.',
+      selector: { entity: { domain: 'sensor', device_class: 'carbon_dioxide' } },
+    },
+    {
       name: 'uv_index_entity',
       label: 'UV index entity',
       helper: 'Optional. Adds the UV-index gauge; hidden until an entity is set.',

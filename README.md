@@ -166,6 +166,9 @@ weather_entity: weather.home # optional, shows the weather icon and screen
 humidity_entity: sensor.hallway_humidity # optional, if the thermostat has no humidity
 air_quality_entity: sensor.air_quality_index # optional, adds the AQI gauge
 uv_index_entity: sensor.uv_index # optional, adds the UV gauge
+indoor_air_quality_entity: sensor.my_ecobee_air_quality_index # optional, adds Clean / Fair / Poor (see below)
+indoor_voc_entity: sensor.my_ecobee_voc # optional, for the Indoor Air Quality screen
+indoor_co2_entity: sensor.my_ecobee_co2 # optional, for the Indoor Air Quality screen
 show_fan: auto # optional, auto | always | never — the Home Screen fan shortcut
 standby_screen: true # optional, dims to a clock when left idle
 sensors: # optional, the Sensors screen (see below)
@@ -184,6 +187,9 @@ sensors: # optional, the Sensors screen (see below)
 | `humidity_entity`        | no       | Humidity source, for when the climate entity does not report humidity itself.                                                                      |
 | `air_quality_entity`     | no       | An entity carrying a US EPA air-quality index. Adds the AQI gauge.                                                                                 |
 | `uv_index_entity`        | no       | An entity carrying a UV index. Adds the UV gauge.                                                                                                  |
+| `indoor_air_quality_entity` | no       | An indoor air quality score, lower is cleaner. Adds Clean / Fair / Poor and the Indoor Air Quality screen (see below).                             |
+| `indoor_voc_entity`      | no       | A VOC sensor for the Indoor Air Quality screen.                                                                                                    |
+| `indoor_co2_entity`      | no       | A CO2 sensor for the Indoor Air Quality screen.                                                                                                    |
 | `fan_min_on_time_entity` | no       | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen.                                                                      |
 | `sensors`                | no       | Temperature entities for the Sensors screen (see below).                                                                                           |
 | `inactivity_timeout`     | no       | Seconds an open control waits, idle, before returning home. `0` disables. Default 25.                                                              |
@@ -196,7 +202,7 @@ sensors: # optional, the Sensors screen (see below)
 #### Advanced
 
 Finer-grained knobs for tuning specific screens. `show_fan` is also in the visual
-editor; `standby` and `min_gap` are YAML-only.
+editor; `standby`, `min_gap` and `indoor_air_quality_bands` are YAML-only.
 
 | Option     | Required | Description                                                                            |
 | ---------- | -------- | -------------------------------------------------------------------------------------- |
@@ -231,6 +237,30 @@ standby:
   outdoor_temp: false # hide the outdoor temperature (removes the top row)
   current_temp: false # hide the large current temperature
   glow: false # hide the equipment status edge glow (the outer glowing ring)
+```
+
+### Indoor air quality
+
+With `indoor_air_quality_entity` set, the Home Screen shows the device's
+`58% | Clean` beside the humidity. Tapping it opens the Indoor Air Quality screen,
+which also gets its own tab in the menu.
+
+This is a different scale from `air_quality_entity`, the outdoor US EPA index. It
+takes an indoor score where lower is cleaner, such as the ecobee integration's air
+quality index sensor (Smart Thermostat Premium). VOC defaults are in µg/m³ and CO2
+in ppm. A sensor in another unit stays hidden until you give it its own bands.
+
+ecobee does not publish where Clean, Fair and Poor begin, and says its rating is
+relative to the last four days in your home. The defaults are an approximation
+matched against photos of one thermostat, so your device may disagree near the
+edges. If it does, set your own cut points. A reading above the first number is
+Fair / Moderate, above the second Poor / High:
+
+```yaml
+indoor_air_quality_bands: # optional, YAML-only; these are the defaults
+  score: [100, 200]
+  voc: [1000, 3000]
+  co2: [1000, 1750]
 ```
 
 ### The Sensors screen

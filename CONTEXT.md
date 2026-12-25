@@ -59,6 +59,14 @@ entities (not limited to ecobee remote sensors). Each card may carry an
 the same device (ADR-0010).
 _Avoid_: rooms view.
 
+**Indoor Air Quality Screen**:
+The Main Menu section showing the device's **Clean / Fair / Poor** label, a Clean →
+Poor bar and VOC / CO2 levels, also opened from the label beside the Home Screen
+humidity. Backed by an indoor score where lower is cleaner; not the outdoor US-EPA
+**air quality** gauge. ecobee publishes no cut points, so the Card's are an
+approximation the user can override.
+_Avoid_: AQI (that is the outdoor gauge).
+
 **Standby Screen**:
 The dimmed idle display the Card shows when left untouched: a minimal white-on-black
 layout with outdoor temperature, current temperature and the time, mirroring the
@@ -81,8 +89,9 @@ _Avoid_: HVAC mode (in UI copy), operation mode, "Auto" alone as the mode name
 (except the compact summary pill noted above).
 
 **Main Menu**:
-The section screens reached from the Home Screen's gear — **System**, **Sensors**,
-**Fan** — navigated by a persistent **Tab Bar** at the bottom. The gear lands
+The section screens reached from the Home Screen's gear — **System**,
+**Indoor Air Quality**, **Sensors**, **Fan** — navigated by a persistent **Tab Bar**
+at the bottom. The gear lands
 directly on the first reachable section (no intermediate list); the Tab Bar switches
 between the sibling sections and its left temperature badge returns to the thermostat
 (Home). The System section holds both the System Mode and Comfort Setting selectors;
@@ -95,9 +104,11 @@ selector→Picker step remains a drill-in).
 
 **Tab Bar**:
 The device's persistent bottom navigation across the Main Menu sections. Rendered as
-shell chrome (like the ✕) on the System / Sensors / Fan screens only, never on the
+shell chrome (like the ✕) on the System / Indoor Air Quality / Sensors / Fan
+screens only, never on the
 pickers, Temperature, or Weather. Left to right: a temperature **badge** (returns
-Home), then one icon tab per reachable section — sensors, fan, and the gear (which is
+Home), then one icon tab per reachable section — indoor air quality,
+sensors, fan, and the gear (which is
 the System/settings tab, kept rightmost). A tab shows only when its section is
 reachable for the bound entity (graceful degradation, ADR-0001).
 _Avoid_: navbar, footer, toolbar.

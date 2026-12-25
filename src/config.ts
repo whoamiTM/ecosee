@@ -43,6 +43,18 @@ export interface StandbyConfig {
   glow?: boolean;
 }
 
+/** Cut points for the Indoor Air Quality section (YAML-only). ecobee publishes none,
+ *  so the defaults are an approximation. Each is a pair of ascending numbers: a
+ *  reading above the first is Fair / Moderate, above the second Poor / High. */
+export interface IndoorAirBands {
+  /** Clean / Fair / Poor, on the score's own scale. Default `[100, 200]`. */
+  score?: [number, number];
+  /** Low / Moderate / High, in the VOC sensor's unit. Default `[1000, 3000]` µg/m³. */
+  voc?: [number, number];
+  /** Low / Moderate / High, in the CO2 sensor's unit. Default `[1000, 1750]` ppm. */
+  co2?: [number, number];
+}
+
 /** YAML-first config (ADR-0002): this schema is the source of truth and
  *  `setConfig` validates it. The GUI editor (issue #14, `src/editor/`) is a thin
  *  form *over* this schema, not a second source — it tracks the keys here. Only
@@ -62,6 +74,18 @@ export interface EcoseeCardConfig {
   temperature_entity?: string;
   /** Override humidity source when the climate entity has no `current_humidity`. */
   humidity_entity?: string;
+  /** An indoor air quality score, lower is cleaner (the ecobee integration's
+   *  `sensor.*_air_quality_index`). Adds the device's `| ≋ Clean` beside the Home
+   *  Screen humidity and an Indoor Air Quality section in the Main Menu. Unlike
+   *  `air_quality_entity` this is not a US-EPA index. */
+  indoor_air_quality_entity?: string;
+  /** VOC and CO2 sensors shown as Low / Moderate / High in the Indoor Air Quality
+   *  section; each row is hidden when its sensor is unset/unavailable. */
+  indoor_voc_entity?: string;
+  indoor_co2_entity?: string;
+  /** Overrides for the Indoor Air Quality cut points (YAML-only); see
+   *  IndoorAirBands. */
+  indoor_air_quality_bands?: IndoorAirBands;
   /** Glyph for custom Comfort Settings (presets without a built-in mapping). One of
    *  the Skin's icon names — `home` / `away` / `sleep` / `comfort`; anything else
    *  falls back to `comfort`. The named ecobee Comfort Settings keep their own icon. */
@@ -146,6 +170,9 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
       | 'weather_entity'
       | 'temperature_entity'
       | 'humidity_entity'
+      | 'indoor_air_quality_entity'
+      | 'indoor_voc_entity'
+      | 'indoor_co2_entity'
       | 'default_comfort_icon'
       | 'fan_min_on_time_entity'
       | 'air_quality_entity'
@@ -167,6 +194,10 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
     weather_entity: optionalString('weather_entity'),
     temperature_entity: optionalString('temperature_entity'),
     humidity_entity: optionalString('humidity_entity'),
+    indoor_air_quality_entity: optionalString('indoor_air_quality_entity'),
+    indoor_voc_entity: optionalString('indoor_voc_entity'),
+    indoor_co2_entity: optionalString('indoor_co2_entity'),
+    indoor_air_quality_bands: parseIndoorAirBands(raw.indoor_air_quality_bands),
     default_comfort_icon: optionalString('default_comfort_icon'),
     fan_min_on_time_entity: optionalString('fan_min_on_time_entity'),
     air_quality_entity: optionalString('air_quality_entity'),
@@ -233,6 +264,32 @@ function parseStandby(raw: unknown): StandbyConfig | undefined {
     current_temp: bool('current_temp'),
     glow: bool('glow'),
   };
+}
+
+/** Parse the optional `indoor_air_quality_bands` cut points. Returns `undefined` when
+ *  absent, and leaves unset bands `undefined`, so the seam applies its defaults.
+ *  Throws a user-facing error for anything other than two ascending numbers. */
+function parseIndoorAirBands(raw: unknown): IndoorAirBands | undefined {
+  if (raw === undefined) return undefined;
+  if (!isRecord(raw) || Array.isArray(raw)) {
+    throw new Error('ecosee: `indoor_air_quality_bands` must be an object of number pairs.');
+  }
+  const pair = (key: keyof IndoorAirBands): [number, number] | undefined => {
+    const value = raw[key];
+    if (value === undefined) return undefined;
+    if (
+      !Array.isArray(value) ||
+      value.length !== 2 ||
+      !value.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0) ||
+      value[0] >= value[1]
+    ) {
+      throw new Error(
+        `ecosee: \`indoor_air_quality_bands.${key}\` must be two ascending numbers, e.g. [100, 200].`,
+      );
+    }
+    return [value[0], value[1]];
+  };
+  return { score: pair('score'), voc: pair('voc'), co2: pair('co2') };
 }
 
 /** Parse an optional on/off key (`standby_screen`, `compact`, `hide_name`, `hide_glow`). Returns

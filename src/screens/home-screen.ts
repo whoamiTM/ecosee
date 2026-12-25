@@ -15,7 +15,7 @@ import { renderShape, shapeStyles } from '../styles/shape';
 /** Actions the Home Screen surfaces to the host card. `temperature` opens the
  *  Temperature Adjust overlay; `system-mode` / `weather` / `fan` / `menu` open later
  *  Overlays. `fan` is the top-row shortcut into the Fan sub-screen (issue #45). */
-export type HomeAction = 'menu' | 'temperature' | 'weather' | 'system-mode' | 'fan';
+export type HomeAction = 'menu' | 'temperature' | 'weather' | 'system-mode' | 'fan' | 'air';
 
 /** Which setpoint a tap should foreground. Carried on a `temperature` action when
  *  it fires from a specific setpoint oval, so the overlay opens editing that one. */
@@ -273,6 +273,10 @@ export class EcoseeHomeScreen extends LitElement {
       }
 
       .hum {
+        /* Above the big number: its padded hit box reaches up into this row and
+           would otherwise take taps meant for the air-quality item. */
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         align-items: center;
         gap: 1.6cqw;
@@ -280,6 +284,20 @@ export class EcoseeHomeScreen extends LitElement {
         font-weight: 300;
         letter-spacing: 0.02em;
         color: var(--ecosee-accent, #62cfe9);
+      }
+      /* Indoor air quality beside the humidity: a divider, then the
+         wind glyph + label as one button that opens the Indoor Air Quality section. */
+      .hum .sep {
+        margin: 0 2.4cqw;
+        opacity: 0.6;
+      }
+      .hum .air {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.6cqw;
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
       }
       .hum .glyph {
         width: 6cqw;
@@ -527,9 +545,30 @@ export class EcoseeHomeScreen extends LitElement {
               ? html`
                   ${view.showName ? html`<div class="name" part="name">${view.name}</div>` : nothing}
                   ${
-                    view.humidity !== null
+                    view.humidity !== null || view.indoorAir
                       ? html`<div class="hum">
-                          <span class="glyph">${icons.humidity}</span>${Math.round(view.humidity)}%
+                          ${
+                            view.humidity !== null
+                              ? html`<span class="glyph">${icons.humidity}</span>${Math.round(
+                                    view.humidity,
+                                  )}%`
+                              : nothing
+                          }
+                          ${
+                            view.indoorAir
+                              ? html`${
+                                    view.humidity !== null
+                                      ? html`<span class="sep" aria-hidden="true">|</span>`
+                                      : nothing
+                                  }<button
+                                    class="air"
+                                    aria-label=${`Indoor air quality: ${view.indoorAir}`}
+                                    @click=${() => this._emit('air')}
+                                  >
+                                    <span class="glyph">${icons.air}</span>${view.indoorAir}
+                                  </button>`
+                              : nothing
+                          }
                         </div>`
                       : nothing
                   }

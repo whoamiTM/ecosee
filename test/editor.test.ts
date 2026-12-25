@@ -23,6 +23,9 @@ describe('editorSchema — coverage', () => {
       'temperature_entity',
       'humidity_entity',
       'air_quality_entity',
+      'indoor_air_quality_entity',
+      'indoor_voc_entity',
+      'indoor_co2_entity',
       'uv_index_entity',
       'sensors',
       'show_fan',
@@ -104,6 +107,10 @@ describe('editorSchema — coverage', () => {
     expect(showFan?.required).toBeFalsy();
   });
 
+  it('leaves the indoor air quality bands YAML-only (not in the editor)', () => {
+    expect(editorSchema().some((field) => field.name === 'indoor_air_quality_bands')).toBe(false);
+  });
+
   it('leaves the per-element standby customization YAML-only (not in the editor)', () => {
     expect(editorSchema().some((field) => field.name === 'standby')).toBe(false);
   });
@@ -131,7 +138,13 @@ describe('editorSchema — optionality copy (#61)', () => {
 
   it('tells users each feature-gated element only appears once its entity is added', () => {
     const byName = Object.fromEntries(editorSchema().map((field) => [field.name, field.helper]));
-    for (const name of ['weather_entity', 'air_quality_entity', 'uv_index_entity', 'sensors']) {
+    for (const name of [
+      'weather_entity',
+      'air_quality_entity',
+      'indoor_air_quality_entity',
+      'uv_index_entity',
+      'sensors',
+    ]) {
       expect(byName[name], `field ${name} should note it is hidden until set`).toMatch(
         /hidden until/,
       );

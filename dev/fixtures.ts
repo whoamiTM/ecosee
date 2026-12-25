@@ -325,6 +325,45 @@ const ecobeeAirQuality: Fixture = {
   }),
 };
 
+// The device's indoor air quality: `58% | Clean` beside the humidity, opening the
+// Indoor Air Quality section with its VOC / CO2 levels.
+const ecobeeIndoorAir: Fixture = {
+  label: 'Indoor air quality',
+  config: {
+    type: 'custom:ecosee-card',
+    entity: 'climate.living_room',
+    weather_entity: 'weather.home',
+    indoor_air_quality_entity: 'sensor.indoor_air_quality_index',
+    indoor_voc_entity: 'sensor.indoor_voc',
+    indoor_co2_entity: 'sensor.indoor_co2',
+  },
+  hass: makeHass({
+    weather: true,
+    climate: {
+      entity_id: 'climate.living_room',
+      state: 'heat_cool',
+      attributes: {
+        friendly_name: 'Living Room',
+        current_temperature: 71,
+        current_humidity: 58,
+        target_temp_low: 68,
+        target_temp_high: 73,
+        hvac_action: 'idle',
+        hvac_modes: ['off', 'heat', 'cool', 'heat_cool'],
+      },
+    },
+    extra: [
+      { entity_id: 'sensor.indoor_air_quality_index', state: '54', attributes: {} },
+      {
+        entity_id: 'sensor.indoor_voc',
+        state: '557',
+        attributes: { unit_of_measurement: '\u03bcg/m³' },
+      },
+      { entity_id: 'sensor.indoor_co2', state: '523', attributes: { unit_of_measurement: 'ppm' } },
+    ],
+  }),
+};
+
 const unavailable: Fixture = {
   label: 'Unavailable',
   config: { type: 'custom:ecosee-card', entity: 'climate.living_room' },
@@ -370,6 +409,7 @@ export const fixtures: Fixture[] = [
   ecobeeOff,
   ecobeeSensors,
   ecobeeAirQuality,
+  ecobeeIndoorAir,
   genericDegraded,
   unavailable,
   unavailableWithAirQuality,

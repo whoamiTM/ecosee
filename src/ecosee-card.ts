@@ -15,6 +15,7 @@ import { toTabBarModel, TAB_SECTIONS, type TabBarModel, type TabTarget } from '.
 import { InactivityTimer, inactivityTimeoutMs, standbyReturnMs } from './overlays/inactivity-timer';
 import type { SystemSelectTarget } from './overlays/system-overlay';
 import { toSensorsModel } from './sensors/sensors';
+import { toIndoorAirModel } from './air/indoor-air';
 import {
   toWeatherModel,
   getForecastsCall,
@@ -40,6 +41,7 @@ import './overlays/comfort-setting-overlay';
 import './overlays/system-overlay';
 import './overlays/fan-overlay';
 import './overlays/sensors-overlay';
+import './overlays/air-quality-overlay';
 import './overlays/weather-overlay';
 import { EDITOR_TYPE } from './editor/ecosee-card-editor';
 import './editor/ecosee-card-editor';
@@ -57,6 +59,7 @@ type OverlayKind =
   | 'system'
   | 'fan'
   | 'sensors'
+  | 'air'
   | 'weather';
 
 /**
@@ -223,6 +226,14 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
           .model=${toFanModel(hass, config)}
           .entityId=${config.entity}
         ></ecosee-fan-overlay>
+      `,
+    },
+    air: {
+      available: (hass, config) => toIndoorAirModel(hass, config).available,
+      render: (hass, config) => html`
+        <ecosee-air-quality-overlay
+          .model=${toIndoorAirModel(hass, config)}
+        ></ecosee-air-quality-overlay>
       `,
     },
     sensors: {
@@ -567,6 +578,11 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
         // it, so a shown shortcut always opens; the On/Auto-only case never reaches here.
         this._open('fan', 'home');
         break;
+      case 'air':
+        // The `≋ Clean` item beside the humidity opens Indoor Air Quality as a Main
+        // Menu section (tab bar shown), as tapping it does on the device.
+        this._open('air', 'home');
+        break;
       case 'menu':
         this._openMenu();
         break;
@@ -622,9 +638,9 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
     this._open(event.detail.target, 'push');
   };
 
-  /** Open the Main Menu: land directly on the first reachable section (System, then
-   *  Sensors, then Fan), where the bottom tab bar takes over navigation between the
-   *  siblings — this replaces the old drill-down list. Weather is the last resort so
+  /** Open the Main Menu: land directly on the first reachable section (System,
+   *  then Sensors, Fan, Indoor Air Quality), where the bottom tab bar takes over
+   *  navigation between the siblings — this replaces the old drill-down list. Weather is the last resort so
    *  a weather-only entity's gear still opens something (Weather carries no tab bar
    *  of its own, matching the device). `_open` re-checks availability, so an
    *  unreachable pick is a safe no-op. */
@@ -632,14 +648,14 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
     if (!this.hass || !this._config) return;
     const hass = this.hass;
     const config = this._config;
-    const order: OverlayKind[] = ['system', 'sensors', 'fan', 'weather'];
+    const order: OverlayKind[] = ['system', 'sensors', 'fan', 'air', 'weather'];
     const first = order.find((kind) => this._overlays[kind].available(hass, config));
     if (first) this._open(first, 'home');
   }
 
   /** The bottom tab bar for the current screen, or `undefined` (⇒ no bar) unless a
-   *  Main Menu section (System / Sensors / Fan) is showing. Availability comes from
-   *  the single overlay-descriptor table so the section predicates aren't duplicated;
+   *  Main Menu section (System / Indoor Air Quality / Sensors / Fan) is showing. Availability
+   *  comes from the single overlay-descriptor table so the section predicates aren't duplicated;
    *  the temp badge reads the same current temperature as the Home Screen. */
   private _tabBar(view: HomeView): TabBarModel | undefined {
     const kind = this._overlay;
@@ -653,6 +669,7 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
     const temp = view.currentTemp === null ? null : formatTemp(view.currentTemp, view.unit);
     const model = toTabBarModel(kind, temp, {
       system: this._overlays.system.available(hass, config),
+      air: this._overlays.air.available(hass, config),
       sensors: this._overlays.sensors.available(hass, config),
       fan: this._overlays.fan.available(hass, config),
     });
