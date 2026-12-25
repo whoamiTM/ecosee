@@ -166,9 +166,9 @@ weather_entity: weather.home # optional, shows the weather icon and screen
 humidity_entity: sensor.hallway_humidity # optional, if the thermostat has no humidity
 air_quality_entity: sensor.air_quality_index # optional, adds the AQI gauge
 uv_index_entity: sensor.uv_index # optional, adds the UV gauge
-indoor_air_quality_entity: sensor.my_ecobee_air_quality_index # optional, adds Clean / Fair / Poor (see below)
-indoor_voc_entity: sensor.my_ecobee_voc # optional, for the Indoor Air Quality screen
-indoor_co2_entity: sensor.my_ecobee_co2 # optional, for the Indoor Air Quality screen
+indoor_air_quality_entity: sensor.hallway_air_quality_index # optional, adds Clean / Fair / Poor (see below)
+indoor_voc_entity: sensor.hallway_voc # optional, for the Indoor Air Quality screen
+indoor_co2_entity: sensor.hallway_co2 # optional, for the Indoor Air Quality screen
 show_fan: auto # optional, auto | always | never — the Home Screen fan shortcut
 standby_screen: true # optional, dims to a clock when left idle
 sensors: # optional, the Sensors screen (see below)

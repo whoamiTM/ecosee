@@ -82,6 +82,17 @@ describe('toIndoorAirModel', () => {
     );
   });
 
+  it('treats each default cut point as the top of the lower band', () => {
+    const at = (score: number, voc: number, co2: number) => {
+      const m = model(air(score, voc, co2));
+      return [m.label, ...m.pollutants.map((p) => p.level)];
+    };
+    expect(at(100, 1000, 1000)).toEqual(['Clean', 'Low', 'Low']);
+    expect(at(101, 1001, 1001)).toEqual(['Fair', 'Moderate', 'Moderate']);
+    expect(at(200, 3000, 1750)).toEqual(['Fair', 'Moderate', 'Moderate']);
+    expect(at(201, 3001, 1751)).toEqual(['Poor', 'High', 'High']);
+  });
+
   it('keeps the marker inside the bar, in the gaps between segments', () => {
     const positions = [0, 50, 51, 100, 101, 150, 151, 200, 201, 250, 251, 350, 351, 9999];
     expect(positions.map((s) => model(air(s, 1, 1)).position * 8)).toEqual([
@@ -150,12 +161,41 @@ describe('indoor_air_quality_bands config', () => {
     ['equal', { co2: [1000, 1000] }],
     ['negative', { score: [-1, 100] }],
     ['strings', { score: ['100', '200'] }],
+    ['non-finite', { score: [100, Infinity] }],
   ])('rejects %s', (_name, bands) => {
     expect(() => parseConfig(config({ indoor_air_quality_bands: bands }))).toThrow(
       /indoor_air_quality_bands/,
     );
   });
 });
+
+describe('indoor air entity config', () => {
+  it.each(Object.keys(ENTITIES))('rejects a non-string %s', (key) => {
+    expect(() => parseConfig(config({ [key]: 5 }))).toThrow(new RegExp(key));
+  });
+});
+
+/** Let the card, its shell and the section inside it all finish rendering. */
+async function settle(card: EcoseeCard): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    await card.updateComplete;
+    for (const el of card.shadowRoot!.querySelectorAll('*')) {
+      await (el as Partial<LitElement>).updateComplete;
+    }
+  }
+}
+const section = (card: EcoseeCard) =>
+  card.shadowRoot!.querySelector('ecosee-air-quality-overlay')?.shadowRoot ?? null;
+const tabTargets = (card: EcoseeCard) =>
+  (
+    card.shadowRoot!.querySelector('ecosee-overlay') as LitElement & {
+      tabs?: { items: { target: string }[] };
+    }
+  ).tabs?.items.map((item) => item.target);
+const openMenu = (home: LitElement) =>
+  home.dispatchEvent(
+    new CustomEvent('ecosee-action', { detail: { action: 'menu' }, bubbles: true, composed: true }),
+  );
 
 async function mount(entities: HassEntityBase[], extra: Record<string, unknown>) {
   const fh = fakeHass({ entities });
@@ -192,15 +232,63 @@ describe('indoor air quality wiring', () => {
     expect(shell.tabs!.items[0]).toMatchObject({ target: 'air', active: true });
   });
 
-  it('follows the score while the section is open', async () => {
+  it('updates the label, marker, message and levels while the section is open', async () => {
     const { card, home } = await mount([THERMO, ...air(54, 557, 523)], ENTITIES);
     (home.shadowRoot!.querySelector('button.air') as HTMLButtonElement).click();
-    await card.updateComplete;
-    card.hass = fakeHass({ entities: [THERMO, ...air(241, 38810, 2419)] }).hass;
-    await card.updateComplete;
-    const overlay = card.shadowRoot!.querySelector('ecosee-air-quality-overlay') as LitElement;
-    await overlay.updateComplete;
-    expect(overlay.shadowRoot!.querySelector('.label')!.textContent).toBe('Poor');
+    await settle(card);
+    card.hass = fakeHass({ entities: [THERMO, ...air(241, 38810, 1031)] }).hass;
+    await settle(card);
+    const root = section(card)!;
+    const text = root.textContent!.replace(/\s+/g, ' ');
+    expect(root.querySelector('.label')!.textContent).toBe('Poor');
+    expect((root.querySelector('.marker') as HTMLElement).style.left).toBe('62.5%');
+    expect(text).toContain('We strongly recommend');
+    expect(text).toContain('Volatile organic compounds: High');
+    expect(text).toContain('Carbon dioxide: Moderate');
+    // Without either pollutant the whole block goes, heading included.
+    card.hass = fakeHass({ entities: [THERMO, sensor(SCORE, '241')] }).hass;
+    await settle(card);
+    expect(section(card)!.textContent).not.toContain('Estimated pollutant levels');
+  });
+
+  it('follows the score on the Home Screen, and hides the item when it drops out', async () => {
+    const { card, home } = await mount([THERMO, ...air(150, 1, 1)], ENTITIES);
+    expect(home.shadowRoot!.querySelector('button.air')!.textContent).toContain('Fair');
+    card.hass = fakeHass({ entities: [THERMO, ...air(241, 1, 1)] }).hass;
+    await settle(card);
+    expect(home.shadowRoot!.querySelector('button.air')!.textContent).toContain('Poor');
+    card.hass = fakeHass({ entities: [THERMO, ...air('unavailable', 1, 1)] }).hass;
+    await settle(card);
+    expect(home.shadowRoot!.querySelector('button.air')).toBeNull();
+    expect(home.shadowRoot!.querySelector('.hum')!.textContent).toContain('58%');
+  });
+
+  it('opens from its tab, which exists only when the score is configured', async () => {
+    const modes = { ...THERMO, attributes: { ...THERMO.attributes, hvac_modes: ['off', 'heat'] } };
+    const { card, home } = await mount([modes, ...air(54, 557, 523)], ENTITIES);
+    openMenu(home);
+    await settle(card);
+    expect(section(card)).toBeNull();
+    expect(tabTargets(card)).toEqual(['air', 'system']);
+    const shell = card.shadowRoot!.querySelector('ecosee-overlay')!;
+    const tab = shell.shadowRoot!.querySelector('[aria-label="Indoor Air Quality"]') as HTMLElement;
+    tab.click();
+    await settle(card);
+    expect(section(card)).not.toBeNull();
+
+    document.body.innerHTML = '';
+    const without = await mount([modes, ...air(54, 557, 523)], {});
+    openMenu(without.home);
+    await settle(without.card);
+    expect(tabTargets(without.card)).toEqual(['system']);
+  });
+
+  it('is where the gear lands when no other section is reachable', async () => {
+    const bare = climateEntity('heat', { current_temperature: 71, temperature: 68 });
+    const { card, home } = await mount([bare, ...air(54, 557, 523)], ENTITIES);
+    openMenu(home);
+    await settle(card);
+    expect(section(card)).not.toBeNull();
   });
 
   it('shows the label alone, without a divider, when there is no humidity', async () => {

@@ -434,3 +434,35 @@ describe('normalizeEditorConfig — optional-config-key hygiene', () => {
     expect(config.inactivity_timeout).toBe(0);
   });
 });
+
+describe('indoor air quality fields', () => {
+  it('scopes the pickers to sensors', () => {
+    const byName = Object.fromEntries(editorSchema().map((field) => [field.name, field.selector]));
+    expect(byName.indoor_air_quality_entity).toEqual({ entity: { domain: 'sensor' } });
+    expect(byName.indoor_voc_entity).toEqual({ entity: { domain: 'sensor' } });
+    expect(byName.indoor_co2_entity).toEqual({
+      entity: { domain: 'sensor', device_class: 'carbon_dioxide' },
+    });
+  });
+
+  it('saves and clears the entities, and keeps YAML-only bands through a GUI edit', () => {
+    const bands = { score: [90, 180] };
+    const stored = {
+      ...base,
+      indoor_air_quality_entity: 'sensor.score',
+      indoor_voc_entity: 'sensor.voc',
+      indoor_air_quality_bands: bands,
+    };
+    const edited = normalizeEditorConfig(
+      { ...toEditorData(stored), indoor_co2_entity: 'sensor.co2', indoor_voc_entity: '' },
+      stored,
+    );
+    expect(edited).toMatchObject({
+      indoor_air_quality_entity: 'sensor.score',
+      indoor_co2_entity: 'sensor.co2',
+      indoor_air_quality_bands: bands,
+    });
+    expect(edited).not.toHaveProperty('indoor_voc_entity');
+    expect(() => parseConfig(edited)).not.toThrow();
+  });
+});
