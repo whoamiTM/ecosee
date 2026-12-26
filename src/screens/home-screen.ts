@@ -557,16 +557,10 @@ export class EcoseeHomeScreen extends LitElement {
                           ${
                             view.indoorAir
                               ? html`${
-                                    view.humidity !== null
-                                      ? html`<span class="sep" aria-hidden="true">|</span>`
-                                      : nothing
-                                  }<button
-                                    class="air"
-                                    aria-label=${`Indoor air quality: ${view.indoorAir}`}
-                                    @click=${() => this._emit('air')}
-                                  >
-                                    <span class="glyph">${icons.air}</span>${view.indoorAir}
-                                  </button>`
+                                  view.humidity !== null
+                                    ? html`<span class="sep" aria-hidden="true">|</span>`
+                                    : nothing
+                                }${this._renderAir(view.indoorAir)}`
                               : nothing
                           }
                         </div>`
@@ -581,7 +575,15 @@ export class EcoseeHomeScreen extends LitElement {
                   </button>
                   ${this._renderSetpoints(view)}
                 `
-              : html`<div class="unavailable">${view.name} unavailable</div>`
+              : html`
+                  <div class="unavailable">${view.name} unavailable</div>
+                  ${
+                    // Its own sensor, so it outlives the climate entity.
+                    view.indoorAir
+                      ? html`<div class="hum">${this._renderAir(view.indoorAir)}</div>`
+                      : nothing
+                  }
+                `
           }
           ${
             // The optional air-quality element and UV-index gauge share one
@@ -594,6 +596,17 @@ export class EcoseeHomeScreen extends LitElement {
         </div>
       </div>
     `;
+  }
+
+  /** The indoor air quality label, a button that opens its Main Menu section. */
+  private _renderAir(label: string): TemplateResult {
+    return html`<button
+      class="air"
+      aria-label=${`Indoor air quality: ${label}`}
+      @click=${() => this._emit('air')}
+    >
+      <span class="glyph">${icons.air}</span>${label}
+    </button>`;
   }
 
   /** The shared superellipse surface + the Home Screen's equipment edge glow, drawn

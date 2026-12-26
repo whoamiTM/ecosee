@@ -263,6 +263,39 @@ describe('indoor air quality wiring', () => {
     expect(home.shadowRoot!.querySelector('.hum')!.textContent).toContain('58%');
   });
 
+  it('says so when the score drops out while the section is open, and recovers', async () => {
+    const { card, home } = await mount([THERMO, ...air(54, 557, 523)], ENTITIES);
+    (home.shadowRoot!.querySelector('button.air') as HTMLButtonElement).click();
+    await settle(card);
+    card.hass = fakeHass({ entities: [THERMO, ...air('unavailable', 557, 523)] }).hass;
+    await settle(card);
+    const root = section(card)!;
+    expect(root.querySelector('.subtitle')!.textContent).toBe('Indoor Air Quality');
+    expect(root.querySelector('.label')!.textContent).toBe('Unavailable');
+    // No reading, so no bar, message or levels that would imply one.
+    expect(root.querySelector('.scale, .message, .pollutants')).toBeNull();
+    card.hass = fakeHass({ entities: [THERMO, ...air(54, 557, 523)] }).hass;
+    await settle(card);
+    expect(section(card)!.querySelector('.label')!.textContent).toBe('Clean');
+    expect(section(card)!.querySelector('.scale')).not.toBeNull();
+  });
+
+  it('keeps the label, and its tap, while the thermostat is unavailable', async () => {
+    const offline = { ...THERMO, state: 'unavailable' };
+    const { card, home } = await mount([offline, ...air(54, 557, 523)], ENTITIES);
+    const body = home.shadowRoot!.querySelector('.body')!;
+    expect(body.querySelector('.unavailable')).not.toBeNull();
+    expect(body.querySelector('.hum')!.textContent).toContain('Clean');
+    expect(body.querySelector('.hum')!.textContent).not.toMatch(/[|%]/);
+    (body.querySelector('button.air') as HTMLButtonElement).click();
+    await settle(card);
+    expect(section(card)!.querySelector('.label')!.textContent).toBe('Clean');
+
+    document.body.innerHTML = '';
+    const none = await mount([offline, ...air('unavailable', 557, 523)], ENTITIES);
+    expect(none.home.shadowRoot!.querySelector('.hum')).toBeNull();
+  });
+
   it('opens from its tab, which exists only when the score is configured', async () => {
     const modes = { ...THERMO, attributes: { ...THERMO.attributes, hvac_modes: ['off', 'heat'] } };
     const { card, home } = await mount([modes, ...air(54, 557, 523)], ENTITIES);

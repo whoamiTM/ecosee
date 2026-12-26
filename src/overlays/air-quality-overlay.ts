@@ -153,25 +153,34 @@ export class EcoseeAirQualityOverlay extends LitElement {
 
   override render(): TemplateResult | typeof nothing {
     const model = this.model;
-    if (!model || !model.available) return nothing;
+    if (!model) return nothing;
     return html`
       <div class="air">
         <div class="header">
           <h2 class="title">Main Menu</h2>
           <p class="subtitle">Indoor Air Quality</p>
         </div>
-        <p class="label">${model.label}</p>
-        ${this._renderScale(model.position)}
-        <p class="message">${model.message}</p>
         ${
-          model.pollutants.length
-            ? html`<div class="pollutants">
-                <span class="head">Estimated pollutant levels</span>
-                ${model.pollutants.map((p) => html`<span>${p.name}: <b>${p.level}</b></span>`)}
-              </div>`
-            : nothing
+          // The score can drop out while this screen is open; say so, not a blank.
+          model.available ? this._renderReading(model) : html`<p class="label">Unavailable</p>`
         }
       </div>
+    `;
+  }
+
+  private _renderReading(model: IndoorAirModel): TemplateResult {
+    return html`
+      <p class="label">${model.label}</p>
+      ${this._renderScale(model.position)}
+      <p class="message">${model.message}</p>
+      ${
+        model.pollutants.length
+          ? html`<div class="pollutants">
+              <span class="head">Estimated pollutant levels</span>
+              ${model.pollutants.map((p) => html`<span>${p.name}: <b>${p.level}</b></span>`)}
+            </div>`
+          : nothing
+      }
     `;
   }
 }
